@@ -1,0 +1,110 @@
+
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #effaf6, #e4f5ed);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+}
+
+.auth-card {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+  padding: 38px;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px #175d4915;
+}
+
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #078b75;
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+  margin-bottom: 28px;
+}
+
+.auth-card h1 {
+  text-align: center;
+  font-size: 27px;
+  color: #193b38;
+  margin-bottom: 9px;
+}
+
+.auth-card > p {
+  text-align: center;
+  color: #71837c;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.auth-card label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #34534a;
+  margin-top: 7px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce9e2;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+}
+
+.auth-card input:focus {
+  border-color: #078b75;
+  box-shadow: 0 0 0 3px #078b7515;
+}
+
+.auth-card form button {
+  margin-top: 15px;
+  padding: 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #078b75;
+  color: white;
+  font-weight: 700;
+}
+
+.auth-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-card .auth-message {
+  text-align: center;
+  margin-top: 15px;
+  color: #087e6c;
+  font-size: 14px;
+}
+
+.auth-card .auth-switch {
+  margin-top: 22px;
+  margin-bottom: 0;
+}
+
+.auth-switch a {
+  color: #078b75;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 25px 20px;
+  }
+}
