@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { HandHeart } from "lucide-react";
 import "./Auth.css";
 
+const API_BASE = "https://moksha21112.pythonanywhere.com";
+
 function Login() {
   const navigate = useNavigate();
 
@@ -28,7 +30,7 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/login", {
+      const response = await fetch(`${API_BASE}/api/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -48,7 +50,7 @@ function Login() {
 
     } catch (error) {
       console.error("Login error:", error);
-      setMessage("Connection error: " + error.message);
+      setMessage("Connection error. Please check your backend.");
     } finally {
       setLoading(false);
     }
@@ -57,14 +59,17 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <Link to="/" className="auth-logo">
-          <HandHeart /> NeedNear
+          <HandHeart />
+          NeedNear
         </Link>
 
         <h1>Welcome Back!</h1>
         <p>Login to connect with your community.</p>
 
         <form onSubmit={handleSubmit}>
+
           <label>Email Address</label>
           <input
             type="email"
@@ -88,6 +93,7 @@ function Login() {
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
+
         </form>
 
         {message && (
@@ -98,6 +104,7 @@ function Login() {
           Don't have an account?
           <Link to="/register"> Sign Up</Link>
         </p>
+
       </div>
     </div>
   );

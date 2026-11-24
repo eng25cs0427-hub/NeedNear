@@ -1,8 +1,15 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { HandHeart, MapPin, User, ArrowLeft } from "lucide-react";
+import {
+  HandHeart,
+  MapPin,
+  User,
+  ArrowLeft
+} from "lucide-react";
 import "./CommunityOffers.css";
+
+const API_BASE = "https://moksha21112.pythonanywhere.com";
 
 function CommunityOffers() {
   const [offers, setOffers] = useState([]);
@@ -12,7 +19,13 @@ function CommunityOffers() {
   useEffect(() => {
     async function fetchOffers() {
       try {
-        const response = await fetch("/api/resource-offers");
+        const response = await fetch(
+          `${API_BASE}/api/resource-offers`,
+          {
+            method: "GET",
+            credentials: "include"
+          }
+        );
 
         const data = await response.json();
 
@@ -22,6 +35,7 @@ function CommunityOffers() {
         }
 
         setOffers(data.offers || []);
+
       } catch (error) {
         console.error("Offers error:", error);
         setMessage("Unable to connect to the server.");
@@ -37,13 +51,13 @@ function CommunityOffers() {
     <div className="offers-page">
 
       <header className="offers-header">
-        <Link to="/" className="offers-logo">
+        <Link to="/dashboard" className="offers-logo">
           <HandHeart size={25} />
           NeedNear
         </Link>
 
-        <Link to="/" className="offers-back">
-          <ArrowLeft size={17} /> Home
+        <Link to="/dashboard" className="offers-back">
+          <ArrowLeft size={17} /> Dashboard
         </Link>
       </header>
 

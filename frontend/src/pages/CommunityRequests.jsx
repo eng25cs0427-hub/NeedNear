@@ -1,7 +1,15 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { HandHeart, MapPin, User, ArrowLeft } from "lucide-react";
+import {
+  HandHeart,
+  MapPin,
+  User,
+  ArrowLeft
+} from "lucide-react";
 import "./CommunityRequests.css";
+
+const API_BASE = "https://moksha21112.pythonanywhere.com";
 
 function CommunityRequests() {
   const [requests, setRequests] = useState([]);
@@ -11,10 +19,13 @@ function CommunityRequests() {
   useEffect(() => {
     async function fetchRequests() {
       try {
-        const response = await fetch("/api/help-requests", {
-          method: "GET",
-          credentials: "include"
-        });
+        const response = await fetch(
+          `${API_BASE}/api/help-requests`,
+          {
+            method: "GET",
+            credentials: "include"
+          }
+        );
 
         const data = await response.json();
 
@@ -24,6 +35,7 @@ function CommunityRequests() {
         }
 
         setRequests(data.requests || []);
+
       } catch (error) {
         console.error("Community requests error:", error);
         setMessage("Unable to connect to the server.");
@@ -37,6 +49,7 @@ function CommunityRequests() {
 
   return (
     <div className="community-page">
+
       <header className="community-header">
         <Link to="/dashboard" className="community-logo">
           <HandHeart size={25} />
@@ -49,9 +62,11 @@ function CommunityRequests() {
       </header>
 
       <main className="community-content">
+
         <div className="community-heading">
           <h1>Community Requests</h1>
           <p>See how people in your community need a helping hand.</p>
+
           <Link to="/request-help" className="new-request-btn">
             + Create Help Request
           </Link>
@@ -73,18 +88,22 @@ function CommunityRequests() {
 
         {!loading && !message && requests.length > 0 && (
           <div className="request-grid">
+
             {requests.map((item) => (
               <article className="request-card" key={item.id}>
+
                 <div className="request-card-top">
                   <span className="request-category">
                     {item.category}
                   </span>
+
                   <span className="request-status">
                     {item.status}
                   </span>
                 </div>
 
                 <h2>{item.title}</h2>
+
                 <p className="request-description">
                   {item.description}
                 </p>
@@ -100,10 +119,13 @@ function CommunityRequests() {
                     {item.locality || "Locality not provided"}
                   </span>
                 </div>
+
               </article>
             ))}
+
           </div>
         )}
+
       </main>
     </div>
   );

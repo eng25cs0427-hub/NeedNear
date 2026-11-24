@@ -9,6 +9,8 @@ import {
   Inbox
 } from "lucide-react";
 
+const API_BASE = "https://moksha21112.pythonanywhere.com";
+
 function Messages() {
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,20 +19,21 @@ function Messages() {
   useEffect(() => {
     async function loadConversations() {
       try {
-        const response = await fetch("/api/conversations", {
+        const response = await fetch(`${API_BASE}/api/conversations`, {
           credentials: "include"
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || "Unable to load messages");
+          throw new Error(data.error || data.message || "Unable to load messages");
         }
 
         setConversations(data.conversations || []);
 
       } catch (err) {
-        setError(err.message);
+        console.error("Messages error:", err);
+        setError(err.message || "Unable to load messages");
       } finally {
         setLoading(false);
       }

@@ -9,14 +9,14 @@ load_dotenv()
 db = SQLAlchemy()
 
 def init_database(app):
-
     database_url = URL.create(
         drivername="mysql+pymysql",
-        username=os.getenv("MYSQL_USER", "root"),
+        username=os.getenv("MYSQL_USER"),
         password=os.getenv("MYSQL_PASSWORD"),
-        host=os.getenv("MYSQL_HOST", "localhost"),
+        host=os.getenv("MYSQL_HOST"),
         port=int(os.getenv("MYSQL_PORT", "3306")),
-        database=os.getenv("MYSQL_DATABASE", "neednear")
+        database=os.getenv("MYSQL_DATABASE", "neednear"),
+        query={}
     )
 
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url

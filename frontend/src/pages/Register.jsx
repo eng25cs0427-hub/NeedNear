@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { HandHeart } from "lucide-react";
 import "./Auth.css";
 
+const API_BASE = "https://moksha21112.pythonanywhere.com";
+
 function Register() {
   const navigate = useNavigate();
 
@@ -31,7 +33,7 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/register", {
+      const response = await fetch(`${API_BASE}/api/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -52,6 +54,7 @@ function Register() {
       setTimeout(() => navigate("/login"), 1000);
 
     } catch (error) {
+      console.error("Registration error:", error);
       setMessage("Unable to connect to the server.");
     } finally {
       setLoading(false);
@@ -61,6 +64,7 @@ function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <Link to="/" className="auth-logo">
           <HandHeart /> NeedNear
         </Link>
@@ -122,14 +126,18 @@ function Register() {
           <button type="submit" disabled={loading}>
             {loading ? "Creating account..." : "Create Account"}
           </button>
+
         </form>
 
-        {message && <p className="auth-message">{message}</p>}
+        {message && (
+          <p className="auth-message">{message}</p>
+        )}
 
         <p className="auth-switch">
           Already have an account?
           <Link to="/login"> Login</Link>
         </p>
+
       </div>
     </div>
   );

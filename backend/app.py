@@ -1,6 +1,7 @@
 
 import os
 from dotenv import load_dotenv
+
 from flask import Flask, jsonify, request, session
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -8,38 +9,64 @@ from sqlalchemy.exc import IntegrityError
 
 from database import db, init_database
 from models import User, HelpRequest, ResourceOffer, Message
+
 load_dotenv()
+
 from ai_service import ask_gemini
+
+
 app = Flask(__name__)
+
+# --------------------------------------------------
+# APP CONFIGURATION
+# --------------------------------------------------
 
 app.config["SECRET_KEY"] = os.getenv(
     "SECRET_KEY",
     "development-secret-change-this"
 )
 
+
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
+
+
+# --------------------------------------------------
+# CORS CONFIGURATION
+# --------------------------------------------------
 
 CORS(
     app,
-    resources={r"/api/*": {
-        "origins": [
-            "http://localhost:5174",
-            "http://127.0.0.1:5174",
-            "http://localhost:5173",
-            "http://localhost:5175"
-        ]
-    }},
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:5173",
+                "http://localhost:5174",
+                "http://localhost:5175",
+                "https://need-near-git-main-eng25cs0427-hub.vercel.app/login"
+            ]
+        }
+    },
     supports_credentials=True
 )
+
+# --------------------------------------------------
+# DATABASE INITIALIZATION
+# --------------------------------------------------
 
 init_database(app)
 
 
+# --------------------------------------------------
+# HOME AND HEALTH
+# --------------------------------------------------
+
 @app.route("/")
 def home():
     return jsonify({
-        "message": "Welcome to NeedNear Backend!"
+        "message": "Welcome to NeedNear Backend!",
+        "status": "success"
     })
 
 
@@ -47,17 +74,24 @@ def home():
 def health():
     try:
         db.session.execute(db.text("SELECT 1"))
+
         return jsonify({
             "status": "success",
             "message": "NeedNear backend and MySQL are connected!"
         })
+
     except Exception:
         db.session.rollback()
+
         return jsonify({
             "status": "error",
             "message": "Database connection failed"
         }), 500
 
+
+# --------------------------------------------------
+# USER REGISTRATION
+# --------------------------------------------------
 
 @app.route("/api/register", methods=["POST"])
 def register():
@@ -107,10 +141,15 @@ def register():
 
     except IntegrityError:
         db.session.rollback()
+
         return jsonify({
             "message": "This email is already registered."
         }), 409
 
+
+# --------------------------------------------------
+# USER LOGIN
+# --------------------------------------------------
 
 @app.route("/api/login", methods=["POST"])
 def login():
@@ -143,6 +182,10 @@ def login():
     })
 
 
+# --------------------------------------------------
+# CURRENT USER
+# --------------------------------------------------
+
 @app.route("/api/me", methods=["GET"])
 def current_user():
 
@@ -157,6 +200,7 @@ def current_user():
 
     if not user:
         session.clear()
+
         return jsonify({
             "message": "User not found."
         }), 401
@@ -165,6 +209,10 @@ def current_user():
         "user": user.to_dict()
     })
 
+
+# --------------------------------------------------
+# USER LOGOUT
+# --------------------------------------------------
 
 @app.route("/api/logout", methods=["POST"])
 def logout():
@@ -176,7 +224,10 @@ def logout():
     })
 
 
+# --------------------------------------------------
 # UPDATE USER PROFILE
+# --------------------------------------------------
+
 @app.route("/api/profile", methods=["PUT"])
 def update_profile():
 
@@ -227,6 +278,10 @@ def update_profile():
     }), 200
 
 
+# --------------------------------------------------
+# CREATE HELP REQUEST
+# --------------------------------------------------
+
 @app.route("/api/help-requests", methods=["POST"])
 def create_help_request():
 
@@ -257,6 +312,7 @@ def create_help_request():
 
     if not user:
         session.clear()
+
         return jsonify({
             "message": "Please log in again."
         }), 401
@@ -279,6 +335,9 @@ def create_help_request():
     }), 201
 
 
+# --------------------------------------------------
+# GET HELP REQUESTS
+# --------------------------------------------------
 
 @app.route("/api/help-requests", methods=["GET"])
 def get_help_requests():
@@ -314,6 +373,10 @@ def get_help_requests():
     }), 200
 
 
+# --------------------------------------------------
+# CREATE RESOURCE OFFER
+# --------------------------------------------------
+
 @app.route("/api/resource-offers", methods=["POST"])
 def create_resource_offer():
 
@@ -344,6 +407,7 @@ def create_resource_offer():
 
     if not user:
         session.clear()
+
         return jsonify({
             "message": "Please log in again."
         }), 401
@@ -365,6 +429,10 @@ def create_resource_offer():
         "offer": new_offer.to_dict()
     }), 201
 
+
+# --------------------------------------------------
+# GET RESOURCE OFFERS
+# --------------------------------------------------
 
 @app.route("/api/resource-offers", methods=["GET"])
 def get_resource_offers():
@@ -399,35 +467,56 @@ def get_resource_offers():
         "offers": result
     }), 200
 
-# SEND A PRIVATE MESSAGE
+
+# --------------------------------------------------
+# SEND PRIVATE MESSAGE
+# --------------------------------------------------
+
 @app.route("/api/messages", methods=["POST"])
 def send_message():
 
     if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+        return jsonify({
+            "error": "Please login first"
+        }), 401
 
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     receiver_id = data.get("receiver_id")
-    message_text = data.get("message_text", "").strip()
+    message_text = str(data.get("message_text", "")).strip()
 
     if not receiver_id or not message_text:
-        return jsonify({"error": "Receiver and message are required"}), 400
+        return jsonify({
+            "error": "Receiver and message are required"
+        }), 400
 
     if len(message_text) > 5000:
-        return jsonify({"error": "Message is too long"}), 400
+        return jsonify({
+            "error": "Message is too long"
+        }), 400
 
-    if int(receiver_id) == session["user_id"]:
-        return jsonify({"error": "You cannot message yourself"}), 400
+    try:
+        receiver_id = int(receiver_id)
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Invalid receiver ID"
+        }), 400
 
-    receiver = db.session.get(User, int(receiver_id))
+    if receiver_id == session["user_id"]:
+        return jsonify({
+            "error": "You cannot message yourself"
+        }), 400
+
+    receiver = db.session.get(User, receiver_id)
 
     if not receiver:
-        return jsonify({"error": "User not found"}), 404
+        return jsonify({
+            "error": "User not found"
+        }), 404
 
     new_message = Message(
         sender_id=session["user_id"],
-        receiver_id=int(receiver_id),
+        receiver_id=receiver_id,
         message_text=message_text
     )
 
@@ -440,20 +529,29 @@ def send_message():
     }), 201
 
 
+# --------------------------------------------------
 # GET MESSAGES WITH ANOTHER USER
+# --------------------------------------------------
+
 @app.route("/api/messages/<int:other_user_id>", methods=["GET"])
 def get_messages(other_user_id):
 
     if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+        return jsonify({
+            "error": "Please login first"
+        }), 401
 
     current_user_id = session["user_id"]
 
     if current_user_id == other_user_id:
-        return jsonify({"error": "Invalid conversation"}), 400
+        return jsonify({
+            "error": "Invalid conversation"
+        }), 400
 
     if not db.session.get(User, other_user_id):
-        return jsonify({"error": "User not found"}), 404
+        return jsonify({
+            "error": "User not found"
+        }), 404
 
     messages = Message.query.filter(
         db.or_(
@@ -468,7 +566,6 @@ def get_messages(other_user_id):
         )
     ).order_by(Message.created_at.asc()).all()
 
-    # Mark received messages as read
     for message in messages:
         if message.receiver_id == current_user_id:
             message.is_read = True
@@ -476,16 +573,23 @@ def get_messages(other_user_id):
     db.session.commit()
 
     return jsonify({
-        "messages": [message.to_dict() for message in messages]
+        "messages": [
+            message.to_dict() for message in messages
+        ]
     }), 200
 
 
-# GET ALL CONVERSATIONS FOR THE LOGGED-IN USER
+# --------------------------------------------------
+# GET ALL CONVERSATIONS
+# --------------------------------------------------
+
 @app.route("/api/conversations", methods=["GET"])
 def get_conversations():
 
     if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+        return jsonify({
+            "error": "Please login first"
+        }), 401
 
     current_user_id = session["user_id"]
 
@@ -536,9 +640,13 @@ def get_conversations():
     }), 200
 
 
+# --------------------------------------------------
+# NEEDNEAR AI CHAT
+# --------------------------------------------------
 
 @app.route("/api/ai-chat", methods=["POST"])
 def ai_chat():
+
     if not session.get("user_id"):
         return jsonify({
             "message": "Please log in first."
@@ -557,7 +665,6 @@ def ai_chat():
             "message": "Your question is too long. Please use fewer than 2000 characters."
         }), 400
 
-    # Get the logged-in user
     user = db.session.get(User, session.get("user_id"))
 
     if not user:
@@ -565,14 +672,13 @@ def ai_chat():
             "message": "User account not found. Please log in again."
         }), 404
 
-    # Get the user's locality
     locality = (user.locality or "").strip()
 
     help_requests = []
     resource_offers = []
 
-    # Fetch records only from the user's locality
     if locality:
+
         help_records = HelpRequest.query.filter(
             db.func.lower(HelpRequest.locality) == locality.lower(),
             db.func.lower(HelpRequest.status) == "open"
@@ -587,7 +693,6 @@ def ai_chat():
             ResourceOffer.created_at.desc()
         ).limit(20).all()
 
-        # Send only relevant public information to AI
         help_requests = [
             {
                 "title": item.title,
@@ -613,7 +718,7 @@ def ai_chat():
         print("USER LOCALITY:", locality)
         print("HELP REQUESTS FOUND:", len(help_requests))
         print("RESOURCE OFFERS FOUND:", len(resource_offers))
-    # Ask Gemini using actual community database information
+
     answer = ask_gemini(
         question,
         locality,
@@ -626,6 +731,17 @@ def ai_chat():
     }), 200
 
 
+# --------------------------------------------------
+# CREATE DATABASE TABLES
+# --------------------------------------------------
+
+with app.app_context():
+    db.create_all()
+
+
+# --------------------------------------------------
+# RUN APPLICATION
+# --------------------------------------------------
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

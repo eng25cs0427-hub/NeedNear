@@ -9,6 +9,8 @@ import {
   Sparkles
 } from "lucide-react";
 
+const API_BASE = "https://moksha21112.pythonanywhere.com";
+
 function AIChat() {
   const [messages, setMessages] = useState([
     {
@@ -38,7 +40,7 @@ function AIChat() {
     setError("");
 
     try {
-      const response = await fetch("/api/ai-chat", {
+      const response = await fetch(`${API_BASE}/api/ai-chat`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -59,12 +61,13 @@ function AIChat() {
         ...prev,
         {
           role: "assistant",
-          text: data.answer
+          text: data.answer || "I couldn't generate a response. Please try again."
         }
       ]);
 
     } catch (err) {
-      setError(err.message);
+      console.error("AI Chat error:", err);
+      setError(err.message || "Unable to connect to NeedNear AI.");
     } finally {
       setLoading(false);
     }

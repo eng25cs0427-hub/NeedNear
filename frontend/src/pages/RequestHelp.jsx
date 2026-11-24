@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { HandHeart, MapPin, Hash } from "lucide-react";
 import "./Auth.css";
 
+const API_BASE = "https://moksha21112.pythonanywhere.com";
+
 function RequestHelp() {
   const [form, setForm] = useState({
     title: "",
@@ -16,11 +18,10 @@ function RequestHelp() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Load locality and PIN code from user profile
   useEffect(() => {
     async function loadProfile() {
       try {
-        const response = await fetch("/api/me", {
+        const response = await fetch(`${API_BASE}/api/me`, {
           credentials: "include"
         });
 
@@ -55,7 +56,7 @@ function RequestHelp() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/help-requests", {
+      const response = await fetch(`${API_BASE}/api/help-requests`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -81,7 +82,7 @@ function RequestHelp() {
       }));
 
     } catch (error) {
-      console.error(error);
+      console.error("Request error:", error);
       setMessage("Unable to connect to the server.");
     } finally {
       setLoading(false);

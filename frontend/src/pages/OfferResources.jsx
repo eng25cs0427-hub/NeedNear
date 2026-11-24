@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { HandHeart, MapPin, Hash } from "lucide-react";
 import "./Auth.css";
 
+const API_BASE = "https://moksha21112.pythonanywhere.com";
+
 function OfferResources() {
   const [form, setForm] = useState({
     title: "",
@@ -20,7 +22,7 @@ function OfferResources() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const response = await fetch("/api/me", {
+        const response = await fetch(`${API_BASE}/api/me`, {
           credentials: "include"
         });
 
@@ -55,7 +57,7 @@ function OfferResources() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/resource-offers", {
+      const response = await fetch(`${API_BASE}/api/resource-offers`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -97,13 +99,11 @@ function OfferResources() {
         </Link>
 
         <h1>Offer Resources</h1>
-
         <p>Share what you can offer to your community.</p>
 
         <form onSubmit={handleSubmit}>
 
           <label>What can you offer?</label>
-
           <input
             type="text"
             name="title"
@@ -115,7 +115,6 @@ function OfferResources() {
           />
 
           <label>Choose Category</label>
-
           <select
             name="category"
             value={form.category}
@@ -133,7 +132,6 @@ function OfferResources() {
           </select>
 
           <label>Describe your offer</label>
-
           <textarea
             name="description"
             value={form.description}

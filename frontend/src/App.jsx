@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import "./App.css";
+const API_BASE = "https://moksha21112.pythonanywhere.com";
 
 const categories = [
   { name: "Books & Education", query: "Education", icon: BookOpen },
@@ -35,7 +36,7 @@ function App() {
 useEffect(() => {
   async function fetchCurrentUser() {
     try {
-      const response = await fetch("/api/me", {
+      const response = await fetch(`${API_BASE}/api/me`, {
         credentials: "include"
       });
 
@@ -55,8 +56,8 @@ useEffect(() => {
     async function fetchPosts() {
       try {
         const [requestsResponse, offersResponse] = await Promise.all([
-          fetch("/api/help-requests"),
-          fetch("/api/resource-offers")
+          fetch(`${API_BASE}/api/help-requests`),
+          fetch(`${API_BASE}/api/resource-offers`)
         ]);
 
         if (!requestsResponse.ok || !offersResponse.ok) {
