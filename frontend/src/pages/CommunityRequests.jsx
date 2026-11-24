@@ -5,7 +5,8 @@ import {
   HandHeart,
   MapPin,
   User,
-  ArrowLeft
+  ArrowLeft,
+  MessageCircle
 } from "lucide-react";
 import "./CommunityRequests.css";
 
@@ -15,26 +16,36 @@ function CommunityRequests() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [currentUserId, setCurrentUserId] = useState(null);
 
   useEffect(() => {
     async function fetchRequests() {
       try {
-        const response = await fetch(
-          `${API_BASE}/api/help-requests`,
-          {
+        const [requestsResponse, userResponse] = await Promise.all([
+          fetch(`${API_BASE}/api/help-requests`, {
             method: "GET",
             credentials: "include"
-          }
-        );
+          }),
+          fetch(`${API_BASE}/api/me`, {
+            method: "GET",
+            credentials: "include"
+          })
+        ]);
 
-        const data = await response.json();
+        const data = await requestsResponse.json();
+        const userData = await userResponse.json();
 
-        if (!response.ok) {
+        if (!requestsResponse.ok) {
           setMessage(data.message || "Unable to load requests.");
           return;
         }
 
         setRequests(data.requests || []);
+
+        if (userResponse.ok) {
+          const user = userData.user || userData;
+          setCurrentUserId(user.id ?? user.user_id ?? null);
+        }
 
       } catch (error) {
         console.error("Community requests error:", error);
@@ -119,6 +130,17 @@ function CommunityRequests() {
                     {item.locality || "Locality not provided"}
                   </span>
                 </div>
+
+                {item.user_id != null &&
+                  String(item.user_id) !== String(currentUserId) && (
+                    <Link
+                      to={`/chat/${item.user_id}`}
+                      className="message-user-btn"
+                    >
+                      <MessageCircle size={17} />
+                      Message User
+                    </Link>
+                  )}
 
               </article>
             ))}

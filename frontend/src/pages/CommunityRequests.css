@@ -141,3 +141,24 @@
 .community-message {
   color: #b54747;
 }
+.message-user-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 11px 18px;
+  background-color: #12866f;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.message-user-btn:hover {
+  background-color: #0d6b59;
+  color: white;
+}
